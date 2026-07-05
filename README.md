@@ -1,24 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Investment Research Agent
 
-## Getting Started
+A Next.js application that lets a user enter a company name and receive an AI-assisted invest/pass recommendation with supporting reasoning.
 
-First, run the development server:
+## What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Accepts a company name from the UI.
+- Sends the query to a server-side research route.
+- Uses LangChain with OpenAI when an API key is available.
+- Falls back to a deterministic heuristic analysis when no OpenAI key is configured.
+- Returns a concise recommendation, score, summary, catalyst, and risk view.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy the example environment file and add an OpenAI key if you want the AI path to run:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. Start the app:
+   ```bash
+   npm run dev
+   ```
+4. Open http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Verify
+
+- Unit tests: `npm test`
+- Production build: `npm run build`
+
+## LLM build transcript
+
+A written log of the AI-assisted build session is available in [docs/llm-session-transcript.md](docs/llm-session-transcript.md).
 
 ## Learn More
 
