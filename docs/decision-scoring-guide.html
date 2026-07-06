@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How the Investment Decision and Scoring System Works</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      color: #111827;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 40px 48px;
+    }
+    h1, h2, h3 { color: #0f172a; }
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin-top: 24px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    h3 { font-size: 16px; margin-top: 16px; }
+    p, li { font-size: 14px; }
+    ul, ol { padding-left: 20px; }
+    .note {
+      background: #f8fafc;
+      border-left: 4px solid #38bdf8;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+    .scorebox {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>How the Investment Decision and Scoring System Works</h1>
+  <p>This document explains how the app produces an invest/pass decision and how the score is calculated.</p>
+
+  <h2>1. Overview</h2>
+  <p>The application evaluates a company name in two ways:</p>
+  <ul>
+    <li><strong>Primary path:</strong> AI-based analysis using OpenAI when an API key is available.</li>
+    <li><strong>Fallback path:</strong> deterministic heuristic scoring when AI is unavailable or rate-limited.</li>
+  </ul>
+
+  <h2>2. What the App Returns</h2>
+  <p>For each company, the system returns:</p>
+  <ul>
+    <li><strong>Recommendation:</strong> Invest or Pass</li>
+    <li><strong>Score:</strong> a number between 0 and 100</li>
+    <li><strong>Confidence:</strong> High, Medium, or Low</li>
+    <li><strong>Summary:</strong> plain-English explanation</li>
+    <li><strong>Rationale:</strong> why the decision was made</li>
+    <li><strong>Catalyst:</strong> possible upside driver</li>
+    <li><strong>Risk:</strong> possible downside or uncertainty</li>
+  </ul>
+
+  <div class="scorebox">
+    <strong>Decision rule:</strong> higher scores are treated as more favorable. A score of 70 or above typically leads to an Invest recommendation, while lower scores lean toward Pass.
+  </div>
+
+  <h2>3. How the AI Path Works</h2>
+  <p>When OpenAI is available, the app sends the company name to a language model with a structured prompt. The model is asked to produce a compact investment memo in JSON form with fields such as:</p>
+  <ul>
+    <li>company</li>
+    <li>score</li>
+    <li>recommendation</li>
+    <li>summary</li>
+    <li>rationale</li>
+    <li>catalyst</li>
+    <li>risk</li>
+    <li>confidence</li>
+    <li>source</li>
+  </ul>
+  <p>The app then parses and normalizes that output so the UI can display it safely.</p>
+
+  <h2>4. How the Fallback Scoring Works</h2>
+  <p>If AI is unavailable, the app uses a rule-based scoring method. It analyzes the company name against a set of positive and negative keywords.</p>
+
+  <h3>Positive signals</h3>
+  <ul>
+    <li>Technology and growth terms such as AI, cloud, software, data, analytics, biotech, fintech, security, automation, energy, and renewable</li>
+    <li>Strong brand references such as Apple, Nvidia, Microsoft, Google, or Amazon</li>
+    <li>Signals that suggest a platform or enterprise business</li>
+  </ul>
+
+  <h3>Negative signals</h3>
+  <ul>
+    <li>Words suggesting speculation or weakness such as meme, token, pump, gambling, debt, fraud, or bankruptcy</li>
+    <li>Sector penalties for names that appear to be financial or highly cyclical</li>
+  </ul>
+
+  <h2>5. Example of the Score Logic</h2>
+  <p>The fallback system starts from a base of 50 and then adjusts the score using several factors:</p>
+  <ul>
+    <li>Positive keyword matches increase the score.</li>
+    <li>Negative keyword matches reduce the score.</li>
+    <li>Strong brand names receive a boost.</li>
+    <li>Some terms like AI or platform add extra weight.</li>
+    <li>Very short or ambiguous names may be slightly penalized.</li>
+  </ul>
+  <p>The final score is clamped to a safe range between 25 and 95.</p>
+
+  <h2>6. How Invest vs Pass Is Chosen</h2>
+  <p>The recommendation is based on the final score:</p>
+  <ul>
+    <li><strong>Score 70 or above:</strong> Invest</li>
+    <li><strong>Score below 70:</strong> Pass</li>
+  </ul>
+  <p>Confidence is also tied to the score:</p>
+  <ul>
+    <li><strong>80+</strong> = High</li>
+    <li><strong>65–79</strong> = Medium</li>
+    <li><strong>Below 65</strong> = Low</li>
+  </ul>
+
+  <div class="note">
+    This means the app is designed to be conservative. If the company name is vague, speculative, or weakly signal-rich, the output will usually be less confident.
+  </div>
+
+  <h2>7. Why This Works Well</h2>
+  <ul>
+    <li>It is fast and deterministic.</li>
+    <li>It remains usable even when AI services fail.</li>
+    <li>It creates a simple, explainable decision framework.</li>
+  </ul>
+
+  <h2>8. Short Summary</h2>
+  <p>The app makes an investment decision by combining a score with a simple rule-based interpretation. Higher-quality signals push the score upward, while weak or risky signals push it downward. The final score then determines whether the output is classified as Invest or Pass.</p>
+</body>
+</html>

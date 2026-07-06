@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Investment Research Agent Report</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      color: #111827;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 40px 48px;
+    }
+    h1, h2, h3 {
+      color: #0f172a;
+      margin-top: 24px;
+    }
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    h2 { font-size: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    h3 { font-size: 16px; margin-bottom: 6px; }
+    p, li { font-size: 14px; }
+    ul, ol { padding-left: 20px; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; }
+    .note { background: #f8fafc; border-left: 4px solid #38bdf8; padding: 10px 14px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <h1>AI Investment Research Agent Report</h1>
+  <p>This project is an AI-assisted investment research application built with a React + Vite frontend and an Express backend. It lets a user enter a company name, sends the request to a server-side research route, and returns an invest/pass recommendation with supporting reasoning.</p>
+
+  <h2>1. Tech Stack</h2>
+  <h3>Frontend</h3>
+  <ul>
+    <li>React 19</li>
+    <li>Vite 5</li>
+    <li>TypeScript</li>
+    <li>Modern React hooks such as useState</li>
+    <li>Tailwind-style utility classes for UI styling</li>
+  </ul>
+  <h3>Backend</h3>
+  <ul>
+    <li>Node.js</li>
+    <li>Express</li>
+    <li>tsx for TypeScript execution</li>
+    <li>cors and dotenv</li>
+  </ul>
+  <h3>AI</h3>
+  <ul>
+    <li>@langchain/core</li>
+    <li>@langchain/openai</li>
+    <li>OpenAI model: gpt-4o-mini when an API key is available</li>
+  </ul>
+  <h3>Tooling</h3>
+  <ul>
+    <li>concurrently</li>
+    <li>eslint</li>
+    <li>vitest</li>
+  </ul>
+
+  <h2>2. How the Application Works</h2>
+  <p>When the app starts, it launches two processes:</p>
+  <ol>
+    <li>The frontend dev server using Vite</li>
+    <li>The backend API server using Express</li>
+  </ol>
+  <p>The UI is served from the frontend, while the research logic runs through the backend route <code>/api/research</code>.</p>
+
+  <h2>3. Frontend Flow</h2>
+  <p>The main shell is defined in <code>src/App.tsx</code>. It provides the overall page layout, including the hero section and the research panel.</p>
+  <p>The main interactive component is <code>src/components/investment-research-panel.tsx</code>.</p>
+  <ul>
+    <li>It contains an input field for the company name</li>
+    <li>It submits the request when the user clicks Analyze</li>
+    <li>It shows a loading state while the request is in progress</li>
+    <li>It displays an error card if the request fails</li>
+    <li>It renders the output once the backend responds</li>
+  </ul>
+  <p>The frontend sends a POST request to <code>/api/research</code> with a JSON body containing <code>companyName</code>.</p>
+
+  <h2>4. Backend Flow</h2>
+  <p>The backend entry point is <code>server/index.ts</code>.</p>
+  <ul>
+    <li>It loads environment variables with dotenv</li>
+    <li>It creates an Express app and enables CORS</li>
+    <li>It parses JSON requests with <code>express.json()</code></li>
+    <li>It listens on a configurable port</li>
+  </ul>
+  <p>The <code>/api/research</code> route validates the incoming company name. If it is missing or empty, it returns a 400 error. Otherwise, it calls the analysis engine and returns the result as JSON.</p>
+
+  <h2>5. AI and Fallback Analysis Logic</h2>
+  <p>The core analysis logic is in <code>src/lib/research-agent.ts</code>.</p>
+  <h3>Primary AI path</h3>
+  <ul>
+    <li>If <code>OPENAI_API_KEY</code> is present, the app uses <code>ChatOpenAI</code></li>
+    <li>It sends a prompt that asks for a compact investment memo in JSON format</li>
+    <li>The response is parsed and normalized before it is shown in the UI</li>
+  </ul>
+  <h3>Fallback path</h3>
+  <ul>
+    <li>If the API key is absent or the AI request fails, the app uses a heuristic analyzer</li>
+    <li>It looks for positive and negative keywords in the company name</li>
+    <li>It adds small signals for brand recognition and sector characteristics</li>
+    <li>It generates a score, recommendation, and confidence without needing OpenAI</li>
+  </ul>
+  <div class="note">This fallback makes the app resilient. Even when the AI service is unavailable, the app still produces a usable result.</div>
+
+  <h2>6. Data Model</h2>
+  <p>The analysis object returned by the app follows a structure with fields such as:</p>
+  <ul>
+    <li>company</li>
+    <li>score</li>
+    <li>recommendation</li>
+    <li>summary</li>
+    <li>rationale</li>
+    <li>catalyst</li>
+    <li>risk</li>
+    <li>confidence</li>
+    <li>source</li>
+  </ul>
+
+  <h2>7. User Experience</h2>
+  <p>The UI is designed to be clear and compact. It shows:</p>
+  <ul>
+    <li>a verdict</li>
+    <li>a numeric score</li>
+    <li>confidence</li>
+    <li>the data source</li>
+    <li>separate sections for rationale, catalysts, and risk</li>
+  </ul>
+  <p>This creates a quick, readable decision summary for the user.</p>
+
+  <h2>8. Run Commands</h2>
+  <ul>
+    <li><code>npm install</code></li>
+    <li><code>npm start</code></li>
+    <li><code>npm run build</code></li>
+    <li><code>npm test</code></li>
+  </ul>
+
+  <h2>9. How to Explain the Project</h2>
+  <p>Simple explanation: “This is a Vite + React application with an Express backend that analyzes a company name and produces an invest/pass recommendation using either AI or a fallback rule-based approach.”</p>
+  <p>Detailed explanation: “The frontend collects a company name, sends it to the backend API, and displays the returned analysis. The backend uses OpenAI when available and otherwise relies on a deterministic heuristic model so the app remains functional.”</p>
+
+  <h2>10. Current Operational Note</h2>
+  <p>The app is working, but the OpenAI path may be limited by quota or billing issues. In that case, the fallback analyzer still provides a response so the experience remains usable.</p>
+</body>
+</html>
